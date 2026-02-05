@@ -3,20 +3,22 @@ import { StyleSheet, Text, View } from 'react-native';
 export default function Header() {
   return (
     <View style={styles.header}>
-      <Text style={styles.text}>First work</Text>
-
+      <Text style={styles.text}>Counter</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   header: {
-    backgroundColor: '#000000ff',
+    backgroundColor: '#000',
     alignItems: 'center',
-    padding: 20
+    justifyContent: 'flex-end',
+    height: 90, 
+    paddingBottom: 15
   },
   text:{
-    color:"white",
-    fontSize: 18
+    color: "white",
+    fontSize: 22,
+    fontWeight: 'bold'
   }
 });
