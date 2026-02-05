@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 export default function Header() {
   return (
     <View style={styles.header}>
-      <Text style={styles.text}>To-do List</Text>
+      <Text style={styles.text}>Profile Creator</Text>
     </View>
   );
 }

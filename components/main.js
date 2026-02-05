@@ -1,75 +1,100 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TextInput, Button, FlatList, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, TextInput, Button, Image, ScrollView } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 
 export default function Main() {
-  const [text, setText] = useState('');
-  const [tasks, setTasks] = useState([]);
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [dob, setDob] = useState('');
+  const [address, setAddress] = useState('');
+  const [avatar, setAvatar] = useState(null);
+  const [saved, setSaved] = useState(false);
 
-  const addTask = () => {
-    if (text.trim()) {
-      setTasks([
-        ...tasks, 
-        { key: Date.now().toString(), title: text, isDone: false }
-      ]);
-      setText('');
-    }
-  };
-
-  const deleteTask = (key) => {
-    setTasks((prevTasks) => {
-      return prevTasks.filter(task => task.key !== key);
+  const pickImage = async () => {
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 1,
     });
-  };
 
-  const toggleTask = (key) => {
-    setTasks(
-      tasks.map(item => 
-        item.key === key ? { ...item, isDone: !item.isDone } : item
-      )
-    );
+    if (!result.canceled) {
+      setAvatar(result.assets[0].uri);
+    }
   };
 
   return (
     <View style={styles.main}>
-      
-      <View style={styles.inputContainer}>
-        <TextInput 
-          style={styles.input} 
-          placeholder="New Task" 
-          placeholderTextColor="#aaa"
-          onChangeText={setText}
-          value={text}
-        />
-        <Button title='Add' color="#4caf50" onPress={addTask} />
-      </View>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        
+        <View style={styles.avatarContainer}>
+           <Image 
+              source={ avatar ? { uri: avatar } : { uri: 'https://via.placeholder.com/150' } } 
+              style={styles.avatar} 
+           />
+           {!saved && <Button title="Photo" onPress={pickImage} />}
+        </View>
 
-      <FlatList 
-        data={tasks}
-        style={styles.list}
-        renderItem={({ item }) => (
-          <View style={styles.taskItem}>
+        {!saved ? (
+          <View style={styles.form}>
+            <TextInput 
+              style={styles.input} 
+              placeholder="Name" 
+              placeholderTextColor="#888"
+              value={name}
+              onChangeText={setName}
+            />
+            <TextInput 
+              style={styles.input} 
+              placeholder="Phone (555) 000-0000" 
+              placeholderTextColor="#888"
+              keyboardType="phone-pad"
+              value={phone}
+              onChangeText={setPhone}
+            />
+            <TextInput 
+              style={styles.input} 
+              placeholder="Email" 
+              placeholderTextColor="#888"
+              keyboardType="email-address"
+              value={email}
+              onChangeText={setEmail}
+            />
+            <TextInput 
+              style={styles.input} 
+              placeholder="Born (MM/DD/YYYY)" 
+              placeholderTextColor="#888"
+              value={dob}
+              onChangeText={setDob}
+            />
+            <TextInput 
+              style={[styles.input, styles.textArea]} 
+              placeholder="Address" 
+              placeholderTextColor="#888"
+              multiline
+              value={address}
+              onChangeText={setAddress}
+            />
+
+            <View style={styles.btnWrap}>
+              <Button title="Save" color="#4caf50" onPress={() => setSaved(true)} />
+            </View>
+          </View>
+        ) : (
+          <View style={styles.info}>
+            <Text style={styles.textVal}>{name}</Text>
+            <Text style={styles.textLabel}>Phone: {phone}</Text>
+            <Text style={styles.textLabel}>Email: {email}</Text>
+            <Text style={styles.textLabel}>Born: {dob}</Text>
+            <Text style={styles.textLabel}>Address: {address}</Text>
             
-            <Text style={[styles.taskText, item.isDone && styles.taskDone]}>
-              {item.title}
-            </Text>
-
-            <View style={styles.buttonsWrapper}>
-              
-              <TouchableOpacity onPress={() => toggleTask(item.key)}>
-                <Text style={styles.icon}>✅</Text>
-              </TouchableOpacity>
-
-              <View style={{width: 15}}/>
-
-              <TouchableOpacity onPress={() => deleteTask(item.key)}>
-                <Text style={styles.icon}>❌</Text>
-              </TouchableOpacity>
-            
+            <View style={styles.btnWrap}>
+               <Button title="Edit" onPress={() => setSaved(false)} />
             </View>
           </View>
         )}
-      />
-      
+      </ScrollView>
     </View>
   );
 }
@@ -78,51 +103,58 @@ const styles = StyleSheet.create({
   main: {
     flex: 1,
     backgroundColor: '#333',
-    paddingTop: 20,
   },
-  inputContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  scroll: {
+    padding: 20,
     alignItems: 'center',
-    paddingHorizontal: 20,
-    marginBottom: 20,
+    paddingBottom: 50
+  },
+  avatarContainer: {
+    alignItems: 'center',
+    marginBottom: 30,
+    gap: 10
+  },
+  avatar: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: '#ccc'
+  },
+  form: {
+    width: '100%',
+    minWidth: 300,
+    gap: 15
   },
   input: {
-    borderBottomWidth: 1,
-    borderBottomColor: 'white',
-    color: 'white',
-    width: '70%',
-    padding: 10,
-    fontSize: 16
-  },
-  list: {
-    flex: 1,
-    paddingHorizontal: 20,
-  },
-  taskItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between', 
-    alignItems: 'center',
     backgroundColor: '#444',
-    padding: 15,
-    borderRadius: 10,
-    marginBottom: 10,
-  },
-  taskText: {
     color: 'white',
+    padding: 10,
+    borderRadius: 5,
     fontSize: 16,
-    flex: 1, 
-    marginRight: 10 
+    borderWidth: 1,
+    borderColor: '#555'
   },
-  taskDone: {
-    textDecorationLine: 'line-through',
-    color: 'gray'
+  textArea: {
+    height: 80,
+    textAlignVertical: 'top'
   },
-  buttonsWrapper: {
-    flexDirection: 'row', 
-    alignItems: 'center'
+  info: {
+    width: '100%',
+    alignItems: 'center',
+    gap: 10
   },
-  icon: {
-    fontSize: 20 
+  textVal: {
+    color: 'white',
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginBottom: 10
+  },
+  textLabel: {
+    color: '#ccc',
+    fontSize: 18,
+  },
+  btnWrap: {
+    marginTop: 20,
+    width: '100%'
   }
 });
